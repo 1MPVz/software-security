@@ -1,3 +1,5 @@
+import ipaddress
+
 """Student task: complete the two bounded injection defenses. Sandbox only."""
 
 
@@ -7,7 +9,11 @@ def authenticate(connection, username: str, password: str):
     Bind the two values as SQLite parameters. Do not format input into SQL.
     The supplied connection has a users(id, username, password) table.
     """
-    raise NotImplementedError("TODO: parameterized authentication query")
+    cursor = connection.execute(
+        "SELECT id, username FROM users WHERE username = ? AND password = ?",
+        (username, password),
+    )
+    return cursor.fetchone()
 
 
 def ping_argv(host: str) -> list[str]:
@@ -17,4 +23,12 @@ def ping_argv(host: str) -> list[str]:
     Reject command separators, extra arguments, hostnames and invalid addresses
     with ValueError. The caller always uses shell=False.
     """
-    raise NotImplementedError("TODO: validate one IPv4 address and return argv")
+    if not isinstance(host, str):
+        raise ValueError("host must be a string")
+
+    cleaned = host.strip()
+    if cleaned != host or not cleaned:
+        raise ValueError("invalid IPv4 address")
+
+    addr = ipaddress.IPv4Address(cleaned)
+    return ["ping", "-c", "1", str(addr)]
